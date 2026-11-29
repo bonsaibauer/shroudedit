@@ -45,6 +45,51 @@ pub struct UploadImageResult {
 	pub color: Option<u32>,
 }
 
+pub async fn upload_icon_optimized(
+	upload_folder: &str,
+	publicity: FileHostPublicity,
+	bytes: bytes::Bytes,
+	file_extension: &str,
+	target_width: Option<u32>,
+	min_aspect_ratio: Option<f32>,
+	file_host: &dyn FileHost,
+) -> Result<UploadImageResult, ApiError> {
+	if !file_extension.eq_ignore_ascii_case("svg") {
+		return upload_image_optimized(
+			upload_folder,
+			publicity,
+			bytes,
+			file_extension,
+			target_width,
+			min_aspect_ratio,
+			file_host,
+		)
+		.await;
+	}
+
+	let hash = sha1::Sha1::digest(&bytes).encode_hex::<String>();
+	let upload_data = file_host
+		.upload_file(
+			"image/svg+xml",
+			&format!("{upload_folder}/{hash}.svg"),
+			publicity,
+			bytes,
+		)
+		.await
+		.wrap_internal_err("uploading file to file host")?;
+	let url_path = upload_data.file_name;
+	let url = format!("{}/{}", ENV.CDN_URL, url_path);
+
+	Ok(UploadImageResult {
+		url: url.clone(),
+		url_path: url_path.clone(),
+		raw_url: url,
+		raw_url_path: url_path,
+		publicity,
+		color: None,
+	})
+}
+
 pub async fn upload_image_optimized(
 	upload_folder: &str,
 	publicity: FileHostPublicity,

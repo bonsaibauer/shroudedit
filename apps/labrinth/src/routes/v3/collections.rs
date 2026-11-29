@@ -488,7 +488,7 @@ pub async fn collection_icon_edit(
 	.await?;
 
 	let collection_id: CollectionId = collection_item.id.into();
-	let upload_result = crate::util::img::upload_image_optimized(
+	let upload_result = crate::util::img::upload_icon_optimized(
 		&format!("data/{collection_id}"),
 		FileHostPublicity::Public,
 		bytes.freeze(),

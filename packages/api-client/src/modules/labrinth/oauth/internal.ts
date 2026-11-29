@@ -108,7 +108,7 @@ export class LabrinthOAuthInternalModule extends AbstractModule {
 	 *
 	 * @param id - The OAuth client ID
 	 * @param file - The icon file
-	 * @param ext - The file extension (e.g. 'png', 'jpeg')
+	 * @param ext - The file extension (e.g. 'png', 'jpeg', 'svg')
 	 */
 	public async uploadAppIcon(id: string, file: File | Blob, ext: string): Promise<void> {
 		return this.client.request(`/oauth/app/${id}/icon`, {

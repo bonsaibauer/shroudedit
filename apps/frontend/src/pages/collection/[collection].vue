@@ -74,7 +74,7 @@
 							ref="iconInputRef"
 							:max-size="262144"
 							:show-icon="false"
-							accept="image/png,image/jpeg,image/gif,image/webp"
+							accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,.svg"
 							class="hidden"
 							:aria-label="formatMessage(messages.uploadIconAriaLabel)"
 							@change="showPreviewImage"
@@ -815,7 +815,7 @@ const {
 			if (deletedIcon.value) {
 				await api.labrinth.collections.deleteIcon(collection.value.id)
 			} else if (icon.value) {
-				const ext = icon.value?.type?.split('/').pop()
+				const ext = icon.value?.name.split('.').pop()?.toLowerCase()
 				if (!ext) throw new Error('Invalid file type')
 				await api.labrinth.collections.editIcon(collection.value.id, icon.value, ext)
 			}
@@ -893,7 +893,7 @@ const save = async () => {
 			if (deletedIcon.value) {
 				await api.labrinth.collections.deleteIcon(collection.value.id)
 			} else if (icon.value) {
-				const ext = icon.value?.type?.split('/').pop()
+				const ext = icon.value?.name.split('.').pop()?.toLowerCase()
 				if (!ext) throw new Error('Invalid file type')
 				await api.labrinth.collections.editIcon(collection.value.id, icon.value, ext)
 			}

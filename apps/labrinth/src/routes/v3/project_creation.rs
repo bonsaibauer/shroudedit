@@ -25,7 +25,7 @@ use crate::models::v3::user_limits::UserLimits;
 use crate::queue::session::AuthQueue;
 use crate::search::SearchState;
 use crate::util::guards::admin_key_guard;
-use crate::util::img::upload_image_optimized;
+use crate::util::img::{upload_icon_optimized, upload_image_optimized};
 use crate::util::kafka::KafkaClientState;
 use crate::util::routes::read_from_field;
 use crate::util::validate::validation_errors_to_string;
@@ -1259,7 +1259,7 @@ async fn process_icon_upload(
 		"Icons must be smaller than 256KiB",
 	)
 	.await?;
-	let upload_result = crate::util::img::upload_image_optimized(
+	let upload_result = crate::util::img::upload_icon_optimized(
 		&format!("data/{}", to_base62(id)),
 		FileHostPublicity::Public,
 		data.freeze(),

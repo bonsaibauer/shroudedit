@@ -92,7 +92,7 @@ export class LabrinthCollectionsModule extends AbstractModule {
 	 *
 	 * @param id - Collection ID
 	 * @param icon - Icon file
-	 * @param ext - File extension (e.g., 'png', 'jpg')
+	 * @param ext - File extension (e.g., 'png', 'jpg', 'svg')
 	 *
 	 * @example
 	 * ```typescript

@@ -1236,7 +1236,7 @@ pub async fn user_icon_edit(
 		.await?;
 
 		let user_id: UserId = actual_user.id.into();
-		let upload_result = crate::util::img::upload_image_optimized(
+		let upload_result = crate::util::img::upload_icon_optimized(
 			&format!("data/{user_id}"),
 			FileHostPublicity::Public,
 			bytes.freeze(),

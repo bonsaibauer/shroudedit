@@ -69,7 +69,7 @@ export class OrganizationContext {
 			throw new Error('Organization is not set.')
 		}
 
-		const ext = icon.name.split('.').pop()
+		const ext = icon.name.split('.').pop()?.toLowerCase()
 		await useBaseFetch(`organization/${this.organization.value.id}/icon`, {
 			method: 'PATCH',
 			body: icon,

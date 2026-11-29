@@ -218,7 +218,7 @@ export class LabrinthProjectsV3Module extends AbstractModule {
 	 *
 	 * @param id - Project ID or slug
 	 * @param file - Image file to upload
-	 * @param ext - File extension (e.g., 'png', 'jpeg', 'gif', 'webp')
+	 * @param ext - File extension (e.g., 'png', 'jpeg', 'gif', 'webp', 'svg')
 	 *
 	 * @example
 	 * ```typescript

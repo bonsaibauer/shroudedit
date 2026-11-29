@@ -1376,7 +1376,7 @@ pub async fn organization_icon_edit(
 	.await?;
 
 	let organization_id: OrganizationId = organization_item.id.into();
-	let upload_result = crate::util::img::upload_image_optimized(
+	let upload_result = crate::util::img::upload_icon_optimized(
 		&format!("data/{organization_id}"),
 		FileHostPublicity::Public,
 		bytes.freeze(),

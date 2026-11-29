@@ -167,7 +167,7 @@ const onDeleteOrganization = useClientTry(async () => {
 					<FileButton
 						id="project-icon"
 						:max-size="262144"
-						accept="image/png,image/jpeg,image/gif,image/webp"
+						accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,.svg"
 						class="button-like"
 						prompt="Upload icon"
 						:disabled="!hasPermission"

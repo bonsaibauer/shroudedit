@@ -39,7 +39,7 @@ use crate::search::{
 };
 use crate::util::error::Context;
 use crate::util::img;
-use crate::util::img::{delete_old_images, upload_image_optimized};
+use crate::util::img::{delete_old_images, upload_icon_optimized, upload_image_optimized};
 use crate::util::routes::read_limited_from_payload;
 use actix_web::{HttpRequest, HttpResponse, delete, get, patch, post, web};
 use chrono::Utc;
@@ -2409,7 +2409,7 @@ pub async fn project_icon_edit_internal(
 	.await?;
 
 	let project_id: ProjectId = project_item.inner.id.into();
-	let upload_result = upload_image_optimized(
+	let upload_result = upload_icon_optimized(
 		&format!("data/{project_id}"),
 		FileHostPublicity::Public,
 		bytes.freeze(),

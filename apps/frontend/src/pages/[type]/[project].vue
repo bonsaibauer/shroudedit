@@ -1204,7 +1204,7 @@ const patchProjectV3Mutation = useMutation({
 // Mutation for patching project icon
 const patchIconMutation = useMutation({
 	mutationFn: async ({ projectId, icon }) => {
-		const ext = icon.type.split('/')[icon.type.split('/').length - 1]
+		const ext = icon.name.split('.').pop()?.toLowerCase()
 		await client.labrinth.projects_v3.changeIcon(projectId, icon, ext)
 	},
 

@@ -183,7 +183,7 @@ export class LabrinthUsersV2Module extends AbstractModule {
 	 *
 	 * @param idOrUsername - The user's ID or username
 	 * @param file - Image file to upload
-	 * @param ext - File extension (e.g., 'png', 'jpeg', 'gif', 'webp')
+	 * @param ext - File extension (e.g., 'png', 'jpeg', 'gif', 'webp', 'svg')
 	 */
 	public async changeIcon(idOrUsername: string, file: Blob, ext: string): Promise<void> {
 		return this.client.request(`/user/${idOrUsername}/icon`, {

@@ -57,7 +57,7 @@
 						<FileButton
 							:max-size="262144"
 							:prompt="formatMessage(commonMessages.uploadImageButton)"
-							accept="image/png,image/jpeg,image/gif,image/webp"
+							accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,.svg"
 							size="md"
 							@change="showPreviewImage"
 						>
@@ -138,7 +138,7 @@ import Textarea from '#ui/components/base/inputs/Textarea.vue'
 import IntlFormatted from '#ui/components/base/IntlFormatted.vue'
 import { defineMessages, useVIntl } from '#ui/composables'
 import { type AuthUser, injectAuth, injectNotificationManager } from '#ui/providers'
-import { commonMessages } from '#ui/utils'
+import { commonMessages, getFileExtension } from '#ui/utils'
 
 type ProfileFields = {
 	username: string
@@ -288,7 +288,7 @@ async function save(): Promise<void> {
 		if (pendingAvatarDeletion.value) {
 			await props.deleteAvatar(user.id)
 		} else if (avatarFile.value) {
-			const extension = avatarFile.value.type.split('/').at(-1)
+			const extension = getFileExtension(avatarFile.value.name)
 			if (!extension) throw new Error('The selected image does not have a valid file type.')
 			await props.changeAvatar(user.id, avatarFile.value, extension)
 		}

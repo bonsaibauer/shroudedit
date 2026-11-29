@@ -8,7 +8,7 @@ use super::ApiError;
 use crate::database::{PgPool, PgTransaction};
 use crate::file_hosting::FileHostPublicity;
 use crate::models::ids::OAuthClientId;
-use crate::util::img::{delete_old_images, upload_image_optimized};
+use crate::util::img::{delete_old_images, upload_icon_optimized, upload_image_optimized};
 use crate::{
 	auth::{checks::ValidateAuthorized, get_user_from_headers},
 	database::models::{
@@ -474,7 +474,7 @@ pub async fn oauth_client_icon_edit(
 		"Icons must be smaller than 256KiB",
 	)
 	.await?;
-	let upload_result = upload_image_optimized(
+	let upload_result = upload_icon_optimized(
 		&format!("data/{client_id}"),
 		FileHostPublicity::Public,
 		bytes.freeze(),

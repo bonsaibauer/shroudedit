@@ -32,7 +32,7 @@
 						:max-size="262144"
 						class="button-like"
 						:prompt="formatMessage(messages.uploadIcon)"
-						accept="image/png,image/jpeg,image/gif,image/webp"
+						accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,.svg"
 						@change="onImageSelection"
 					>
 						<UploadIcon />
@@ -543,7 +543,7 @@ async function onImageSelection(files) {
 
 	if (files.length > 0) {
 		const file = files[0]
-		const extFromType = file.type.split('/')[1]
+		const extFromType = file.name.split('.').pop()?.toLowerCase()
 
 		await client.labrinth.oauth_internal.uploadAppIcon(editingId.value, file, extFromType)
 
