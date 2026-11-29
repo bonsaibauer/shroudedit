@@ -61,6 +61,8 @@ export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<Inf
 	} = (validators ??= createValidators())
 	const packagePaths = new Set<string>()
 	const manifests = new Map<string, ModManifest>()
+	let hasModManifest = false
+	let hasExtendedModManifest = false
 	for (const entry of entries) {
 		const match = /^((?:[^/]+\/)?(?:mods\/[^/]+\/)?)(mod|extended\.mod)\.json$/.exec(entry.filename)
 		if (!match) continue
@@ -68,15 +70,20 @@ export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<Inf
 		const [, packagePath, manifestKind] = match
 		packagePaths.add(packagePath)
 		if (manifestKind === 'mod') {
+			hasModManifest = true
 			const manifest = await readJson(entry)
 			if (!validateManifest(manifest)) {
 				throw new InvalidModManifestError(entry.filename)
 			}
 			manifests.set(packagePath, manifest)
+		} else {
+			hasExtendedModManifest = true
 		}
 	}
 	const packagePath = packagePaths.has('') ? '' : [...packagePaths][0]
-	if (packagePath === undefined || (packagePath !== '' && packagePaths.size > 1)) return {}
+	if (packagePath === undefined || (packagePath !== '' && packagePaths.size > 1)) {
+		return { hasModManifest, hasExtendedModManifest }
+	}
 
 	const manifest = manifests.get(packagePath)
 	const extensionFile = entries.find(
@@ -138,6 +145,8 @@ export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<Inf
 	return {
 		mod_id: manifest?.id,
 		package_fields: packageFields,
+		hasModManifest,
+		hasExtendedModManifest,
 		name: manifest?.name,
 		version_number: manifest?.version,
 		loaders: loader ? [loader] : undefined,

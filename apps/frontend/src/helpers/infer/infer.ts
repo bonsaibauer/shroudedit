@@ -23,6 +23,8 @@ export type InferredVersionInfo = Partial<
 	mod_id?: string
 	package_fields?: string[]
 	modpack_contents?: Labrinth.Versions.v3.ModpackContent[]
+	hasModManifest?: boolean
+	hasExtendedModManifest?: boolean
 }
 
 export async function inferVersionInfo(

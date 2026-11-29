@@ -12,12 +12,12 @@
 		>
 			<DropzoneFileInput
 				:aria-label="formatMessage(messages.uploadFileAriaLabel)"
-				:multiple="projectV2.project_type !== 'modpack'"
-				:accept="acceptFileFromProjectType(projectV2.project_type)"
+				:multiple="projectType !== 'modpack'"
+				:accept="acceptFileFromProjectType(projectType)"
 				:max-size="MAX_VERSION_FILE_SIZE_BYTES"
 				:primary-prompt="
 					formatMessage(
-						projectV2.project_type === 'modpack'
+						projectType === 'modpack'
 							? messages.uploadModpackPrompt
 							: messages.uploadPrimaryPrompt,
 					)
@@ -46,9 +46,23 @@
 				<span>
 					{{ formatMessage(messages.primaryFileDescription) }}
 				</span>
+				<Admonition v-if="showMissingModManifestWarning" type="warning">
+					<IntlFormatted :message-id="modManifestWarningMessage">
+						<template #schema-link="{ children }">
+							<a
+								href="https://dev.shroudforge.net/schemas/"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="font-semibold text-orange hover:underline"
+							>
+								<component :is="() => normalizeChildren(children)" />
+							</a>
+						</template>
+					</IntlFormatted>
+				</Admonition>
 			</div>
 
-			<div v-if="projectV2.project_type !== 'modpack'" class="flex flex-col gap-2">
+			<div v-if="projectType !== 'modpack'" class="flex flex-col gap-2">
 				<div class="flex flex-col gap-2">
 					<Admonition v-if="hasSupplementaryFiles" type="warning">
 						{{ formatMessage(messages.addFilesAdmonition) }}
@@ -61,7 +75,7 @@
 					<DropzoneFileInput
 						:aria-label="formatMessage(messages.uploadAdditionalFileAriaLabel)"
 						multiple
-						:accept="acceptFileFromProjectType(projectV2.project_type)"
+						:accept="acceptFileFromProjectType(projectType)"
 						:max-size="MAX_VERSION_FILE_SIZE_BYTES"
 						size="small"
 						:primary-prompt="null"
@@ -106,7 +120,9 @@ import {
 	Admonition,
 	defineMessages,
 	DropzoneFileInput,
+	IntlFormatted,
 	injectProjectPageContext,
+	normalizeChildren,
 	Tabs,
 	type TabsTab,
 	useVIntl,
@@ -132,7 +148,21 @@ const {
 	modal,
 	primaryFile,
 	handleNewFiles,
+	projectType,
+	inferredVersionData,
 } = injectManageVersionContext()
+
+const showMissingModManifestWarning = computed(
+	() =>
+		projectV2.actualProjectType === 'mod' &&
+		primaryFile.value?.name.toLowerCase().endsWith('.zip') &&
+		inferredVersionData.value?.hasModManifest === false,
+)
+const modManifestWarningMessage = computed(() =>
+	inferredVersionData.value?.hasExtendedModManifest
+		? messages.missingModManifestWithExtension
+		: messages.missingBothModManifests,
+)
 
 const editTabs = computed<TabsTab[]>(() => [
 	{ label: formatMessage(messages.metadataTab), value: 'metadata' },
@@ -209,6 +239,16 @@ const messages = defineMessages({
 		id: 'create-project-version.create-modal.stage.add-files.primary-file-description',
 		defaultMessage:
 			'The primary file is the default file a user downloads when installing the project.',
+	},
+	missingModManifestWithExtension: {
+		id: 'create-project-version.create-modal.stage.add-files.missing-mod-manifest-with-extension',
+		defaultMessage:
+			'This ZIP contains extended.mod.json but no mod.json. Some package details cannot be detected, but you can still upload it. See the <schema-link>ShroudForge schemas</schema-link>.',
+	},
+	missingBothModManifests: {
+		id: 'create-project-version.create-modal.stage.add-files.missing-both-mod-manifests',
+		defaultMessage:
+			'This ZIP contains neither mod.json nor extended.mod.json. Some package details cannot be detected, but you can still upload it. See the <schema-link>ShroudForge schemas</schema-link>.',
 	},
 	supplementaryFilesLabel: {
 		id: 'create-project-version.create-modal.stage.add-files.supplementary-files-label',

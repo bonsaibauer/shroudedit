@@ -346,7 +346,11 @@ export function createManageVersionContext(
 				primaryFileIndex !== null &&
 				!editingVersion.value &&
 				filesToAdd.value.length === 1 &&
-				modal.value?.currentStageIndex === 0
+				modal.value?.currentStageIndex === 0 &&
+				!(
+					projectV2.value.actualProjectType === 'mod' &&
+					inferredVersionData.value?.hasModManifest === false
+				)
 			) {
 				modal.value.nextStage()
 			}
@@ -558,6 +562,8 @@ export function createManageVersionContext(
 						key === 'mod_id' ||
 						key === 'package_fields' ||
 						key === 'modpack_contents' ||
+						key === 'hasModManifest' ||
+						key === 'hasExtendedModManifest' ||
 						value === undefined
 					)
 						return false
