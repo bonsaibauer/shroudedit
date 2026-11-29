@@ -46,7 +46,7 @@
 						v-model="slug"
 						:maxlength="64"
 						autocomplete="off"
-						:disabled="!hasPermission"
+						:disabled="!hasPermission || projectSlugLocked"
 						wrapper-class="w-full"
 					>
 						<template #prefix>
@@ -59,9 +59,12 @@
 					<SlugSuggestions
 						:selected="slug"
 						:suggestions="slugSuggestions"
-						:visible="hasPermission && showSlugSuggestions"
+						:visible="hasPermission && !projectSlugLocked && showSlugSuggestions"
 						@select="slug = $event"
 					/>
+					<p v-if="projectSlugLocked" class="mt-2 text-sm text-secondary">
+						{{ formatMessage(messages.slugLockedDescription) }}
+					</p>
 				</div>
 
 				<div>
@@ -298,7 +301,7 @@ import {
 	useSlugSuggestionVisibility,
 } from '~/composables/project-slug-suggestions'
 import { fileDeclaresAi } from '~/helpers/c2pa'
-import { getProjectTypeForUrl } from '~/helpers/projects.js'
+import { getProjectTypeForUrl, isProjectSlugLocked } from '~/helpers/projects.js'
 
 const config = useRuntimeConfig()
 const { formatMessage } = useVIntl()
@@ -356,6 +359,7 @@ const projectTypeForUrl = computed(() => {
 	const type = project.value.project_types?.[0] ?? 'mod'
 	return getProjectTypeForUrl(type, project.value.loaders)
 })
+const projectSlugLocked = computed(() => isProjectSlugLocked(project.value))
 const bannerPreview = ref(null)
 const deletedBanner = ref(false)
 const bannerFile = ref(null)
@@ -411,7 +415,7 @@ const basePatchData = computed(() => {
 		data.name = name.value.trim()
 	}
 	if (slug.value !== (project.value.slug ?? '')) {
-		data.slug = slug.value.trim()
+		if (!projectSlugLocked.value) data.slug = slug.value.trim()
 	}
 	if (summary.value !== project.value.summary) {
 		data.summary = summary.value.trim()
@@ -624,6 +628,11 @@ const deleteIcon = async () => {
 }
 
 const messages = defineMessages({
+	slugLockedDescription: {
+		id: 'project.settings.general.url.locked-description',
+		defaultMessage:
+			'Published ShroudForge packages use their manifest ID as the project URL, so this URL cannot be changed.',
+	},
 	dangerZone: {
 		id: 'project.settings.danger-zone',
 		defaultMessage: 'Danger zone',

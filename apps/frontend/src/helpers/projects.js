@@ -6,6 +6,9 @@ export const getProjectTypeForUrlShorthand = (type) => {
 	return type
 }
 
+export const isProjectSlugLocked = (project) =>
+	project?.loaders?.some((loader) => ['shroudforge', 'eml', 'sfpack'].includes(loader)) ?? false
+
 export const getProjectLink = (project) => {
 	return `/${getProjectTypeForUrl(project.project_type, project.loaders)}/${
 		project.slug ? project.slug : project.id

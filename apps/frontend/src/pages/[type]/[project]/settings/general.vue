@@ -21,11 +21,13 @@ import {
 	useProjectSlugSuggestions,
 	useSlugSuggestionVisibility,
 } from '~/composables/project-slug-suggestions'
+import { isProjectSlugLocked } from '~/helpers/projects.js'
 
 const { formatMessage } = useVIntl()
 const config = useRuntimeConfig()
 
 const { allMembers, projectV2: project, patchProject } = injectProjectPageContext()
+const projectSlugLocked = computed(() => isProjectSlugLocked(project.value))
 
 useProjectSettingsHeadTitle(commonProjectSettingsMessages.general)
 
@@ -47,7 +49,7 @@ const {
 		await patchProject({
 			...(title !== undefined && { title }),
 			...(tagline !== undefined && { description: tagline }),
-			...(url !== undefined && { slug: url }),
+			...(url !== undefined && !projectSlugLocked.value && { slug: url }),
 		})
 	},
 )
@@ -103,6 +105,11 @@ const messages = defineMessages({
 	urlTitle: {
 		id: 'project.settings.general.url.title',
 		defaultMessage: 'URL',
+	},
+	urlLockedDescription: {
+		id: 'project.settings.general.url.locked-description',
+		defaultMessage:
+			'Published ShroudForge packages use their manifest ID as the project URL, so this URL cannot be changed.',
 	},
 })
 
@@ -238,6 +245,7 @@ const placeholder = computed(() => placeholders[placeholderIndex.value] ?? place
 					v-model="current.url"
 					:maxlength="64"
 					autocomplete="off"
+					:disabled="projectSlugLocked"
 					wrapper-class="w-full"
 				>
 					<template #prefix>
@@ -247,9 +255,12 @@ const placeholder = computed(() => placeholders[placeholderIndex.value] ?? place
 				<SlugSuggestions
 					:selected="current.url"
 					:suggestions="slugSuggestions"
-					:visible="showSlugSuggestions"
+					:visible="!projectSlugLocked && showSlugSuggestions"
 					@select="current.url = $event"
 				/>
+				<p v-if="projectSlugLocked" class="mt-2 text-sm text-secondary">
+					{{ formatMessage(messages.urlLockedDescription) }}
+				</p>
 			</div>
 		</div>
 	</div>
