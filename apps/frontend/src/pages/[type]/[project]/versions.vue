@@ -264,7 +264,7 @@
 				<p class="ml-2">
 					No versions in project. Visit
 					<NuxtLink to="settings/versions">
-						<span class="font-medium text-green hover:underline">project settings</span> to
+						<span class="font-medium text-blue hover:underline">project settings</span> to
 					</NuxtLink>
 					upload your first version.
 				</p>

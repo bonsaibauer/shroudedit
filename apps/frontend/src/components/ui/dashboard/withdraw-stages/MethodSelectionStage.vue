@@ -55,7 +55,7 @@
 						v-for="method in paymentOptions"
 						:key="method.value"
 						:type="withdrawData.selection.method === method.value ? 'colored' : 'base'"
-						:color="withdrawData.selection.method === method.value ? 'green' : undefined"
+						:color="withdrawData.selection.method === method.value ? 'brand' : undefined"
 						class="!justify-start !gap-2 !text-left sm:!h-10"
 						:class="
 							withdrawData.selection.method === method.value

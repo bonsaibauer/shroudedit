@@ -137,7 +137,7 @@
 					</Button>
 					<Button
 						type="colored"
-						color="green"
+						color="brand"
 						class="w-full text-contrast"
 						@click="downloadTaxForm"
 					>

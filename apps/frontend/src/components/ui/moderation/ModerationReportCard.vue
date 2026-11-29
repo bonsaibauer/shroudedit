@@ -177,7 +177,7 @@
 						<Button
 							v-if="isStaff(auth.user)"
 							type="colored"
-							color="green"
+							color="brand"
 							class="mt-2 w-full gap-2 sm:w-auto"
 							@click="reopenReport()"
 						>

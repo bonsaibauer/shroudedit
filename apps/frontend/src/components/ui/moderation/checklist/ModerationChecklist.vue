@@ -375,7 +375,7 @@
 								</ButtonLink>
 								<Button
 									type="colored"
-									color="green"
+									color="brand"
 									:disabled="loadingModerationDecision || malwareApprovalWaiting"
 									@click="sendMessage(approveSendStatus)"
 								>
@@ -1932,7 +1932,7 @@ const stageOptions = computed<StageOption[]>(() => {
 						stage.id &&
 						visitedStages.value.has(stage.id)) ||
 					undefined,
-				tone: index === currentStage.value && !generatedMessage.value ? 'green' : undefined,
+				tone: index === currentStage.value && !generatedMessage.value ? 'brand' : undefined,
 			}
 		})
 		.filter((opt): opt is StageOption => opt !== null)
@@ -1943,7 +1943,7 @@ const stageOptions = computed<StageOption[]>(() => {
 		action: () => generateMessage(),
 		text: 'Generate Message',
 		icon: CheckIcon,
-		tone: generatedMessage.value ? 'green' : undefined,
+		tone: generatedMessage.value ? 'brand' : undefined,
 	})
 
 	return options

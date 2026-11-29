@@ -246,7 +246,7 @@
 								<Button
 									v-if="replyBody"
 									type="colored"
-									color="green"
+									color="brand"
 									:disabled="isApproved(project) || isLoading"
 									@click="runBlockingAction('approve-with-reply', () => sendReply(requestedStatus))"
 								>
@@ -261,7 +261,7 @@
 								<Button
 									v-else
 									type="colored"
-									color="green"
+									color="brand"
 									:disabled="isApproved(project) || isLoading"
 									@click="runBlockingAction('approve', () => setStatus(requestedStatus))"
 								>
