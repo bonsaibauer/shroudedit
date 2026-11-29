@@ -39,7 +39,9 @@ use crate::search::{
 };
 use crate::util::error::Context;
 use crate::util::img;
-use crate::util::img::{delete_old_images, upload_icon_optimized, upload_image_optimized};
+use crate::util::img::{
+	delete_old_images, upload_icon_optimized, upload_image_optimized,
+};
 use crate::util::routes::read_limited_from_payload;
 use actix_web::{HttpRequest, HttpResponse, delete, get, patch, post, web};
 use chrono::Utc;

@@ -68,7 +68,10 @@ import { Combobox, IconButton } from '@shroudedit/ui'
 import type { ComboboxOption } from '@shroudedit/ui/src/components/base/Combobox.vue'
 import { acceptFileFromProjectType } from '@shroudedit/utils'
 
-import { fileTypeLabels, injectManageVersionContext } from '~/providers/version/manage-version-modal'
+import {
+	fileTypeLabels,
+	injectManageVersionContext,
+} from '~/providers/version/manage-version-modal'
 
 const { projectType } = injectManageVersionContext()
 

@@ -140,7 +140,8 @@ import {
 import { useImageUpload } from '~/composables/image-upload.ts'
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
-const { draftVersion, isUploading, editingVersion, modal, projectType } = injectManageVersionContext()
+const { draftVersion, isUploading, editingVersion, modal, projectType } =
+	injectManageVersionContext()
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({

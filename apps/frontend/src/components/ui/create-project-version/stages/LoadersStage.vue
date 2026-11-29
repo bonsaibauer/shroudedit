@@ -68,8 +68,7 @@ const loaders = computed(() => generatedState.value.loaders)
 const { draftVersion, projectType } = injectManageVersionContext()
 
 const selectedLoaders = computed({
-	get: () =>
-		projectType.value === 'modpack' ? ['shroudforge'] : draftVersion.value.loaders,
+	get: () => (projectType.value === 'modpack' ? ['shroudforge'] : draftVersion.value.loaders),
 	set: (selected) => {
 		if (projectType.value !== 'modpack') draftVersion.value.loaders = selected
 	},

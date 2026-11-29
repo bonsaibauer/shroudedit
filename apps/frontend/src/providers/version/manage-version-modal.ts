@@ -281,9 +281,7 @@ export function createManageVersionContext(
 	const dependencyVersions = ref<Record<string, Labrinth.Versions.v3.Version>>({})
 	const projectsFetchLoading = ref(false)
 	const suggestedDependencies = ref<SuggestedDependency[] | null>(null)
-	const publicationDecisions = ref<
-		Partial<Record<ComparableField, 'package' | 'publication'>>
-	>({})
+	const publicationDecisions = ref<Partial<Record<ComparableField, 'package' | 'publication'>>>({})
 	const newDependencyProjectId = ref<string>()
 	const newDependencyType = ref<Labrinth.Versions.v2.DependencyType>('required')
 	const newDependencyVersionId = ref<string | null>(null)
@@ -337,8 +335,7 @@ export function createManageVersionContext(
 	const publicationReady = computed(
 		() =>
 			!packageIdMismatch.value &&
-			(!packageVersionMismatch.value ||
-				publicationDecisions.value.version_number === 'package') &&
+			(!packageVersionMismatch.value || publicationDecisions.value.version_number === 'package') &&
 			unresolvedPackageDifferences.value.length === 0,
 	)
 
@@ -494,8 +491,8 @@ export function createManageVersionContext(
 		project: Labrinth.Projects.v2.Project,
 	): Promise<InferredVersionInfo> {
 		const inferred = await inferVersionInfo(file, projectType.value)
-		inferred.loaders = inferred.loaders?.filter(
-			(loader) => PROJECT_TYPE_LOADERS.mod.includes(loader),
+		inferred.loaders = inferred.loaders?.filter((loader) =>
+			PROJECT_TYPE_LOADERS.mod.includes(loader),
 		)
 		if (inferred.loaders?.length) {
 			inferred.environment ??= await inferEnvironmentFromVersions(project.id, inferred.loaders)

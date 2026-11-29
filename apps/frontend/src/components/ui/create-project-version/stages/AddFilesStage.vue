@@ -17,9 +17,7 @@
 				:max-size="MAX_VERSION_FILE_SIZE_BYTES"
 				:primary-prompt="
 					formatMessage(
-						projectType === 'modpack'
-							? messages.uploadModpackPrompt
-							: messages.uploadPrimaryPrompt,
+						projectType === 'modpack' ? messages.uploadModpackPrompt : messages.uploadPrimaryPrompt,
 					)
 				"
 				:secondary-prompt="formatMessage(messages.uploadSecondaryPrompt)"
@@ -120,8 +118,8 @@ import {
 	Admonition,
 	defineMessages,
 	DropzoneFileInput,
-	IntlFormatted,
 	injectProjectPageContext,
+	IntlFormatted,
 	normalizeChildren,
 	Tabs,
 	type TabsTab,

@@ -8,7 +8,7 @@ use super::ApiError;
 use crate::database::{PgPool, PgTransaction};
 use crate::file_hosting::FileHostPublicity;
 use crate::models::ids::OAuthClientId;
-use crate::util::img::{delete_old_images, upload_icon_optimized, upload_image_optimized};
+use crate::util::img::{delete_old_images, upload_icon_optimized};
 use crate::{
 	auth::{checks::ValidateAuthorized, get_user_from_headers},
 	database::models::{

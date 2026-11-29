@@ -62,9 +62,7 @@
 				<p class="mb-0 mt-3 text-sm text-secondary">
 					{{
 						formatMessage(
-							projectType === 'modpack'
-								? messages.modpackIdInstruction
-								: messages.modIdInstruction,
+							projectType === 'modpack' ? messages.modpackIdInstruction : messages.modIdInstruction,
 							{ projectSlug: projectV2.slug },
 						)
 					}}
@@ -95,7 +93,9 @@
 						<div class="mb-1 text-xs font-semibold text-secondary">
 							{{ formatMessage(messages.packageValue) }}
 						</div>
-						<div class="max-h-36 overflow-auto whitespace-pre-wrap break-words text-sm text-primary">
+						<div
+							class="max-h-36 overflow-auto whitespace-pre-wrap break-words text-sm text-primary"
+						>
 							{{ displayValue(difference.packageValue) }}
 						</div>
 					</div>
@@ -103,7 +103,9 @@
 						<div class="mb-1 text-xs font-semibold text-secondary">
 							{{ formatMessage(messages.catalogValue) }}
 						</div>
-						<div class="max-h-36 overflow-auto whitespace-pre-wrap break-words text-sm text-primary">
+						<div
+							class="max-h-36 overflow-auto whitespace-pre-wrap break-words text-sm text-primary"
+						>
 							{{ displayValue(difference.publicationValue) }}
 						</div>
 					</div>
@@ -127,7 +129,10 @@
 						class="sm:min-w-48"
 						@click="usePackageValue(difference.key)"
 					>
-						<CheckIcon v-if="publicationDecisions[difference.key] === 'package'" aria-hidden="true" />
+						<CheckIcon
+							v-if="publicationDecisions[difference.key] === 'package'"
+							aria-hidden="true"
+						/>
 						{{ formatMessage(messages.usePackageValue) }}
 					</Button>
 					<Button
@@ -319,5 +324,4 @@ function displayValue(value: unknown): string {
 	if (typeof value === 'object') return JSON.stringify(value) ?? String(value)
 	return String(value)
 }
-
 </script>
