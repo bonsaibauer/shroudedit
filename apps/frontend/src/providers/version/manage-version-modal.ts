@@ -924,13 +924,12 @@ export function createManageVersionContext(
 				].some((message) => errorMessage.includes(message))
 			) {
 				modal.value?.setStage('publication')
-			} else {
-				addNotification({
-					title: 'Could not create project version',
-					text: errorDescription || err,
-					type: 'error',
-				})
 			}
+			addNotification({
+				title: 'Could not create project version',
+				text: errorDescription || errorMessage.trim(),
+				type: 'error',
+			})
 		}
 		isUploading.value = false
 		isSubmitting.value = false
