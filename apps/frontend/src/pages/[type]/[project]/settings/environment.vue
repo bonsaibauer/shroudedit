@@ -14,7 +14,7 @@
 			</div>
 			<ButtonLink
 				type="colored"
-				color="green"
+				color="brand"
 				:to="`/${projectV2.project_type}/${projectV2.id}/settings/versions`"
 				class="items flex"
 			>

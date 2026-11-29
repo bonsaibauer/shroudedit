@@ -924,7 +924,7 @@ export function createManageVersionContext(
 		icon: isSubmitting.value ? SpinnerIcon : SaveIcon,
 		iconPosition: 'before',
 		iconClass: isSubmitting.value ? 'animate-spin' : undefined,
-		color: 'green',
+		color: 'brand',
 		disabled: isSubmitting.value,
 		onClick: () => handleSaveVersionEdits(),
 	})

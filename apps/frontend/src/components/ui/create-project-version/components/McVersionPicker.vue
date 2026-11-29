@@ -38,7 +38,7 @@
 							holdingShift && version === anchorVersion
 								? 'purple'
 								: modelValue.includes(version)
-									? 'green'
+									? 'brand'
 									: undefined
 						"
 						class="!py-1.5 focus:outline-none"

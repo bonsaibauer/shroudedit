@@ -73,7 +73,7 @@
 					type="quiet"
 					:label="formatMessage(messages.editVersionTooltip)"
 					:tooltip="formatMessage(messages.editVersionTooltip)"
-					class="hover:!bg-button-bg [&>svg]:!text-green"
+					class="hover:!bg-button-bg [&>svg]:!text-brand"
 					:options="[
 						{
 							id: 'edit-metadata',
@@ -306,7 +306,7 @@
 					<br />
 					<Button
 						type="colored"
-						color="green"
+						color="brand"
 						@click="() => createProjectVersionModal?.openCreateVersionModal()"
 					>
 						<PlusIcon /> Create version

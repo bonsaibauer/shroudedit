@@ -52,7 +52,7 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 		icon: ctx.isSubmitting.value ? SpinnerIcon : ctx.editingVersion.value ? SaveIcon : PlusIcon,
 		iconPosition: 'before',
 		iconClass: ctx.isSubmitting.value ? 'animate-spin' : undefined,
-		color: 'green',
+		color: 'brand',
 		disabled: ctx.isSubmitting.value || !hasValidSchematicMetadata(ctx),
 		onClick: () =>
 			ctx.editingVersion.value ? ctx.handleSaveVersionEdits() : ctx.handleCreateVersion(),

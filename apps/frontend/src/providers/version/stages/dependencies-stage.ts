@@ -23,7 +23,7 @@ export const fromDetailsStageConfig: StageConfigInput<ManageVersionContextValue>
 		label: 'Add dependency',
 		icon: PlusIcon,
 		iconPosition: 'before',
-		color: 'green',
+		color: 'brand',
 		disabled: !ctx.newDependencyProjectId.value,
 		onClick: () => {
 			if (ctx.addNewDependency()) ctx.modal.value?.setStage('metadata')
