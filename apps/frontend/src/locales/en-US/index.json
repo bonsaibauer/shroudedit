@@ -1216,6 +1216,7 @@
   "project.settings.general.tagline.placeholder.4": "e.g. Improves how Nether portals link to each other.",
   "project.settings.general.tagline.placeholder.5": "e.g. Adds powerful boss versions of the normal mobs to encounter in the night.",
   "project.settings.general.tagline.title": "Tagline",
+  "project.settings.general.url.locked-description": "Published ShroudForge packages use their manifest ID as the project URL, so this URL cannot be changed.",
   "project.settings.general.url.title": "URL",
   "project.settings.links.donation.duplicate-type": "You already have another {platform} link.",
   "project.settings.links.donation.no-type": "Please select a platform for this Donation link.",
