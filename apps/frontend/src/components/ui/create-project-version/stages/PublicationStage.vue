@@ -11,7 +11,10 @@
 
 		<section class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
 			<div class="flex items-start gap-3">
-				<InfoIcon v-if="packageIdMismatch" class="mt-0.5 size-5 shrink-0 text-blue" />
+				<InfoIcon
+					v-if="packageIdStatus !== 'matches'"
+					class="mt-0.5 size-5 shrink-0 text-blue"
+				/>
 				<CheckCircleIcon v-else class="mt-0.5 size-5 shrink-0 text-green" />
 				<div class="min-w-0 flex-1">
 					<h3 class="m-0 font-semibold text-contrast">
@@ -19,12 +22,16 @@
 					</h3>
 					<p class="mb-0 mt-1 text-sm text-secondary">
 						{{
-							packageIdMismatch
+							packageIdStatus === 'mismatch'
 								? formatMessage(messages.identityNeedsUpdate, {
 										packageId: inferredVersionData?.mod_id ?? '—',
 										projectSlug: projectV2.slug,
 									})
-								: formatMessage(messages.identityMatches)
+								: formatMessage(
+										packageIdStatus === 'matches'
+											? messages.identityMatches
+											: messages.identityUnavailable,
+									)
 						}}
 					</p>
 				</div>
@@ -198,6 +205,7 @@ import { injectManageVersionContext } from '~/providers/version/manage-version-m
 const {
 	inferredVersionData,
 	packageIdMismatch,
+	packageIdStatus,
 	packageDifferences,
 	publicationDecisions,
 	primaryFile,
@@ -230,6 +238,11 @@ const messages = defineMessages({
 	identityMatches: {
 		id: 'create-project-version.publication.identity-matches',
 		defaultMessage: 'The package ID matches this project’s slug.',
+	},
+	identityUnavailable: {
+		id: 'create-project-version.publication.identity-unavailable',
+		defaultMessage:
+			'The package ID could not be compared with the project slug. You can still continue.',
 	},
 	modVersionInstruction: {
 		id: 'create-project-version.publication.mod-version-instruction',

@@ -1305,13 +1305,17 @@ pub async fn upload_file(
 			|| (!ignore_primary
 				&& file_type.is_none()
 				&& version_files.iter().all(|file| !file.primary));
-		let package = crate::validate::shroudforge::validate_package(
-			data.clone(),
-			expected_project_slug,
-			expected_version_number,
-		)
-		.map_err(CreateError::InvalidInput)?;
-		if primary_candidate && let Some(package) = package {
+		let package = if primary_candidate {
+			crate::validate::shroudforge::validate_package(
+				data.clone(),
+				expected_project_slug,
+				expected_version_number,
+			)
+			.map_err(CreateError::InvalidInput)?
+		} else {
+			None
+		};
+		if let Some(package) = package {
 			// mod.json is the author's dependency list. The catalog links are derived from it.
 			dependencies.clear();
 			for dependency in package.dependencies {

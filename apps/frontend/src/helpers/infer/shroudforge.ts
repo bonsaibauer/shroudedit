@@ -64,12 +64,15 @@ export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<Inf
 	let hasModManifest = false
 	let hasExtendedModManifest = false
 	for (const entry of entries) {
-		const match = /^((?:[^/]+\/)?(?:mods\/[^/]+\/)?)(mod|extended\.mod)\.json$/.exec(entry.filename)
-		if (!match) continue
+		const isModManifest =
+			entry.filename === 'mod.json' || entry.filename.endsWith('/mod.json')
+		const isExtendedModManifest =
+			entry.filename === 'extended.mod.json' || entry.filename.endsWith('/extended.mod.json')
+		if (!isModManifest && !isExtendedModManifest) continue
 
-		const [, packagePath, manifestKind] = match
+		const packagePath = entry.filename.slice(0, entry.filename.lastIndexOf('/') + 1)
 		packagePaths.add(packagePath)
-		if (manifestKind === 'mod') {
+		if (isModManifest) {
 			hasModManifest = true
 			const manifest = await readJson(entry)
 			if (!validateManifest(manifest)) {

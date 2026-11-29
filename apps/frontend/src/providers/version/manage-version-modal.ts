@@ -136,6 +136,7 @@ export interface ManageVersionContextValue {
 
 	// Computed state
 	editingVersion: ComputedRef<boolean>
+	packageIdStatus: ComputedRef<'unavailable' | 'matches' | 'mismatch'>
 	noEnvironmentProject: ComputedRef<boolean>
 	noDependenciesProject: ComputedRef<boolean>
 
@@ -322,13 +323,13 @@ export function createManageVersionContext(
 
 	// Computed state
 	const editingVersion = computed(() => Boolean(draftVersion.value.version_id))
-	const packageIdMismatch = computed(() =>
-		Boolean(
-			inferredVersionData.value?.mod_id &&
-			projectV2.value.slug &&
-			inferredVersionData.value.mod_id !== projectV2.value.slug.toLowerCase(),
-		),
-	)
+	const packageIdStatus = computed<'unavailable' | 'matches' | 'mismatch'>(() => {
+		const packageId = inferredVersionData.value?.mod_id
+		const projectSlug = projectV2.value.slug?.toLowerCase()
+		if (!packageId || !projectSlug) return 'unavailable'
+		return packageId === projectSlug ? 'matches' : 'mismatch'
+	})
+	const packageIdMismatch = computed(() => packageIdStatus.value === 'mismatch')
 	const packageVersionMismatch = computed(() =>
 		Boolean(
 			inferredVersionData.value?.version_number &&
@@ -940,21 +941,26 @@ export function createManageVersionContext(
 				typeof errorDescription === 'string' ? errorDescription : '',
 				err instanceof Error ? err.message : String(err),
 			].join(' ')
-			if (
+			const isPublicationMismatch =
 				[
 					'must match project slug',
 					'must match the project slug',
 					'must match published version',
 					'must match the published version',
 				].some((message) => errorMessage.includes(message))
-			) {
+			if (isPublicationMismatch) {
 				modal.value?.setStage('publication')
 			}
-			addNotification({
-				title: 'Could not create project version',
-				text: errorDescription || errorMessage.trim(),
-				type: 'error',
-			})
+			if (
+				!isPublicationMismatch ||
+				(!packageIdMismatch.value && !packageVersionMismatch.value)
+			) {
+				addNotification({
+					title: 'Could not create project version',
+					text: errorDescription || errorMessage.trim(),
+					type: 'error',
+				})
+			}
 		}
 		isUploading.value = false
 		isSubmitting.value = false
@@ -1120,6 +1126,7 @@ export function createManageVersionContext(
 
 		// Computed
 		editingVersion,
+		packageIdStatus,
 		noEnvironmentProject,
 		noDependenciesProject,
 
