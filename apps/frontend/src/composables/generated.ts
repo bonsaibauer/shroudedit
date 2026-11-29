@@ -47,12 +47,6 @@ const ENSHROUDED_GAME_VERSIONS = new Set([
 	'1.0.1.2',
 ])
 
-const SFPACK_LOADER: Labrinth.Tags.v2.Loader = {
-	name: 'sfpack',
-	icon: '',
-	supported_project_types: ['modpack'],
-}
-
 const ENSHROUDED_LOADERS: Labrinth.Tags.v2.Loader[] = [
 	{
 		name: 'shroudtopia',
@@ -69,13 +63,15 @@ const ENSHROUDED_LOADERS: Labrinth.Tags.v2.Loader[] = [
 		icon: '',
 		supported_project_types: ['mod', 'schematic'],
 	},
-	SFPACK_LOADER,
 ]
 
+const ENSHROUDED_LOADER_NAMES = new Set(ENSHROUDED_LOADERS.map((loader) => loader.name))
+
 const getEnshroudedLoaders = (generatedLoaders: Labrinth.Tags.v2.Loader[]) => {
-	if (generatedLoaders.length === 0) return ENSHROUDED_LOADERS
-	if (generatedLoaders.some((loader) => loader.name === 'sfpack')) return generatedLoaders
-	return [...generatedLoaders, SFPACK_LOADER]
+	const filteredLoaders = generatedLoaders.filter((loader) =>
+		ENSHROUDED_LOADER_NAMES.has(loader.name),
+	)
+	return filteredLoaders.length > 0 ? filteredLoaders : ENSHROUDED_LOADERS
 }
 
 const filterEnshroudedGameVersions = (versions: Labrinth.Tags.v2.GameVersion[]) =>

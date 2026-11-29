@@ -29,10 +29,10 @@ export type InferredVersionInfo = Partial<
 
 export async function inferVersionInfo(
 	file: File,
-	project: Pick<Labrinth.Projects.v2.Project, 'actualProjectType'>,
+	projectType: Labrinth.Projects.v2.ProjectType,
 ): Promise<InferredVersionInfo> {
 	const filename = file.name.toLowerCase()
-	if (project.actualProjectType === 'schematic') {
+	if (projectType === 'schematic') {
 		if (!filename.endsWith('.sfbp')) {
 			throw new Error('Blueprints must use the .sfbp file extension')
 		}
@@ -40,15 +40,19 @@ export async function inferVersionInfo(
 	}
 
 	const isModpack = filename.endsWith('.sfpack')
-	if (isModpack && project.actualProjectType !== 'modpack') {
+	if (isModpack && projectType !== 'modpack') {
 		throw new InvalidSfpackError('A .sfpack archive must be uploaded to a modpack project.')
 	}
-	if (project.actualProjectType === 'modpack' && !isModpack) {
+	if (projectType === 'modpack' && !isModpack) {
 		throw new InvalidSfpackError('Modpacks must use the .sfpack file extension.')
+	}
+	if (filename.endsWith('.sfbp')) {
+		throw new Error('Blueprints must be uploaded to a schematic project.')
 	}
 	if (isModpack && file.size > 95 * 1024 * 1024) {
 		throw new InvalidSfpackError('The .sfpack archive exceeds 95 MiB.')
 	}
+	if (projectType !== 'mod' && projectType !== 'modpack') return {}
 	if (!isModpack && !filename.endsWith('.zip')) {
 		return {}
 	}
@@ -61,8 +65,7 @@ export async function inferVersionInfo(
 			throw error
 		})
 		if (!isModpack) {
-			const inferred = await inferShroudForgeVersion(entries.filter((entry) => !entry.directory))
-			return inferred
+			return await inferShroudForgeVersion(entries.filter((entry) => !entry.directory))
 		}
 		return inferSfpackVersion(entries)
 	} finally {

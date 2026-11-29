@@ -246,7 +246,9 @@ function setEditTab(tab: TabsTab) {
 
 const isModpack = computed(() => projectType.value === 'modpack')
 
-const draftVersionLoaders = computed(() => draftVersion.value.loaders)
+const draftVersionLoaders = computed(() =>
+	isModpack.value ? ['shroudforge'] : draftVersion.value.loaders,
+)
 
 const editLoaders = () => {
 	modal.value?.setStage('from-details-loaders')

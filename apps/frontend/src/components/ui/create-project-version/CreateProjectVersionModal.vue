@@ -9,7 +9,7 @@
 	/>
 	<DropArea
 		v-if="!modalOpen"
-		:accept="acceptFileFromProjectType(projectV2.project_type)"
+		:accept="acceptFileFromProjectType(projectType)"
 		@change="handleDropArea"
 	/>
 </template>
@@ -41,7 +41,7 @@ const modalOpen = ref(false)
 const ctx = createManageVersionContext(modal, () => emit('save'))
 provideManageVersionContext(ctx)
 
-const { newDraftVersion, editingVersion, handleNewFiles } = ctx
+const { newDraftVersion, editingVersion, handleNewFiles, projectType } = ctx
 
 const { projectV2 } = injectProjectPageContext()
 const { addNotification } = injectNotificationManager()

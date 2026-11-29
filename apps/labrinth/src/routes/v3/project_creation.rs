@@ -796,6 +796,7 @@ async fn project_create_inner(
 				created_version.version_id.into(),
 				&created_version.version_fields,
 				version_data.loaders.clone(),
+				&project_create_data.project_type,
 				version_data.primary_file.is_some(),
 				version_data.primary_file.as_deref() == Some(name),
 				None,

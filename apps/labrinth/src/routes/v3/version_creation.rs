@@ -434,6 +434,9 @@ async fn version_create_inner(
                 .iter()
                 .map(|x| Loader(x.loader.clone()))
                 .collect::<Vec<_>>();
+			let selected_project_type = project_type.as_deref().ok_or_else(|| {
+				CreateError::InvalidInput("project type is missing".into())
+			})?;
 
             let version_data = initial_version_data
                 .clone()
@@ -454,6 +457,7 @@ async fn version_create_inner(
                 version.version_id.into(),
                 &version.version_fields,
                 loaders,
+				selected_project_type,
                 version_data.primary_file.is_some(),
                 version_data.primary_file.as_deref() == Some(name),
                 version_data.file_types.get(name).copied().flatten(),
@@ -916,6 +920,7 @@ async fn upload_file_to_version_inner(
 				version_id.into(),
 				&version.version_fields,
 				loaders,
+				&project.inner.project_type,
 				true,
 				false,
 				file_data.file_types.get(name).copied().flatten(),
@@ -979,6 +984,7 @@ pub async fn upload_file(
 	version_id: VersionId,
 	version_fields: &[VersionField],
 	loaders: Vec<Loader>,
+	project_type: &str,
 	ignore_primary: bool,
 	force_primary: bool,
 	file_type: Option<FileType>,
@@ -990,11 +996,28 @@ pub async fn upload_file(
 ) -> Result<(), CreateError> {
 	let (file_name, file_extension) = get_name_ext(content_disposition)?;
 	let file_extension = file_extension.to_ascii_lowercase();
-	if loaders.iter().any(|loader| loader.0 == "sfpack")
-		&& file_extension != "sfpack"
-	{
+	if project_type == "modpack" && file_extension != "sfpack" {
 		return Err(CreateError::InvalidInput(
 			"a modpack version requires a `.sfpack` archive".into(),
+		));
+	}
+	if project_type != "modpack" && file_extension == "sfpack" {
+		return Err(CreateError::InvalidInput(
+			"a `.sfpack` archive can only be uploaded to a modpack project"
+				.into(),
+		));
+	}
+	if file_extension == "sfbp" && project_type != "schematic" {
+		return Err(CreateError::InvalidInput(
+			"a `.sfbp` file can only be uploaded to a schematic project".into(),
+		));
+	}
+	if project_type == "schematic"
+		&& file_extension != "sfbp"
+		&& file_type != Some(FileType::Signature)
+	{
+		return Err(CreateError::InvalidInput(
+			"schematic projects require a `.sfbp` primary file".into(),
 		));
 	}
 
@@ -1049,7 +1072,7 @@ pub async fn upload_file(
 	}
 
 	let data = data.freeze();
-	if file_extension == "sfpack" {
+	if project_type == "modpack" {
 		if total_files_len != 1 {
 			return Err(CreateError::InvalidInput(
 				"a modpack version must contain exactly one `.sfpack` file"
@@ -1271,7 +1294,8 @@ pub async fn upload_file(
 				.collect(),
 		);
 	}
-	if file_extension == "zip"
+	if project_type == "mod"
+		&& file_extension == "zip"
 		&& loaders
 			.iter()
 			.any(|loader| matches!(loader.0.as_str(), "shroudforge" | "eml"))
@@ -1344,16 +1368,20 @@ pub async fn upload_file(
 		}
 	}
 
-	let validation_result = validate_file(
-		data.clone(),
-		file_extension.to_string(),
-		loaders.clone(),
-		file_type,
-		version_fields.to_vec(),
-		&mut *transaction,
-		redis,
-	)
-	.await?;
+	let validation_result = if project_type == "modpack" {
+		ValidationResult::Pass
+	} else {
+		validate_file(
+			data.clone(),
+			file_extension.to_string(),
+			loaders.clone(),
+			file_type,
+			version_fields.to_vec(),
+			&mut *transaction,
+			redis,
+		)
+		.await?
+	};
 
 	let primary = (validation_result.is_passed()
 		&& version_files.iter().all(|x| !x.primary)

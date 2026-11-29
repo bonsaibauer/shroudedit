@@ -1,4 +1,11 @@
-import { LeftArrowIcon, PlusIcon, SaveIcon, SpinnerIcon, XIcon } from '@shroudedit/assets'
+import {
+	LeftArrowIcon,
+	PlusIcon,
+	RightArrowIcon,
+	SaveIcon,
+	SpinnerIcon,
+	XIcon,
+} from '@shroudedit/assets'
 import type { StageConfigInput } from '@shroudedit/ui'
 import { markRaw } from 'vue'
 
@@ -28,6 +35,7 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 	title: (ctx) => (ctx.editingVersion.value ? 'Edit version' : 'Details'),
 	maxWidth: '744px',
 	disableClose: (ctx) => ctx.isUploading.value,
+	cannotNavigateForward: (ctx) => !hasValidSchematicMetadata(ctx),
 	leftButtonConfig: (ctx) =>
 		ctx.editingVersion.value
 			? {
@@ -41,21 +49,42 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 					disabled: ctx.isUploading.value,
 					onClick: () => ctx.modal.value?.prevStage(),
 				},
-	rightButtonConfig: (ctx) => ({
-		label: ctx.editingVersion.value
-			? 'Save changes'
-			: ctx.isUploading.value
+	rightButtonConfig: (ctx) => {
+		if (ctx.editingVersion.value) {
+			return {
+				label: 'Save changes',
+				icon: ctx.isSubmitting.value ? SpinnerIcon : SaveIcon,
+				iconPosition: 'before',
+				iconClass: ctx.isSubmitting.value ? 'animate-spin' : undefined,
+				color: 'brand',
+				disabled: ctx.isSubmitting.value || !hasValidSchematicMetadata(ctx),
+				onClick: () => ctx.handleSaveVersionEdits(),
+			}
+		}
+
+		if (ctx.inferredVersionData.value) {
+			return {
+				label: ctx.getNextLabel(),
+				icon: RightArrowIcon,
+				iconPosition: 'after',
+				disabled: ctx.isSubmitting.value || !hasValidSchematicMetadata(ctx),
+				onClick: () => ctx.modal.value?.nextStage(),
+			}
+		}
+
+		return {
+			label: ctx.isUploading.value
 				? ctx.uploadProgress.value.progress >= 1
 					? 'Creating version'
 					: `Uploading ${Math.round(ctx.uploadProgress.value.progress * 100)}%`
 				: 'Create version',
-		icon: ctx.isSubmitting.value ? SpinnerIcon : ctx.editingVersion.value ? SaveIcon : PlusIcon,
-		iconPosition: 'before',
-		iconClass: ctx.isSubmitting.value ? 'animate-spin' : undefined,
-		color: 'brand',
-		disabled: ctx.isSubmitting.value || !hasValidSchematicMetadata(ctx),
-		onClick: () =>
-			ctx.editingVersion.value ? ctx.handleSaveVersionEdits() : ctx.handleCreateVersion(),
-	}),
+			icon: ctx.isSubmitting.value ? SpinnerIcon : PlusIcon,
+			iconPosition: 'before',
+			iconClass: ctx.isSubmitting.value ? 'animate-spin' : undefined,
+			color: 'brand',
+			disabled: ctx.isSubmitting.value || !hasValidSchematicMetadata(ctx),
+			onClick: () => ctx.handleCreateVersion(),
+		}
+	},
 	nonProgressStage: (ctx) => ctx.editingVersion.value,
 }

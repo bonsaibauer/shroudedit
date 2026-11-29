@@ -162,6 +162,6 @@ export async function inferSfpackVersion(entries: Entry[]): Promise<InferredVers
 		name: pack.name,
 		version_number: pack.version,
 		game_versions: pack.gameVersions,
-		loaders: ['sfpack'],
+		loaders: ['shroudforge'],
 	}
 }

@@ -43,6 +43,7 @@ const EMPTY_DRAFT_VERSION: Labrinth.Versions.v3.DraftVersion = {
 export type VersionStage =
 	| 'add-files'
 	| 'add-details'
+	| 'publication'
 	| 'add-loaders'
 	| 'add-mc-versions'
 	| 'add-environment'
@@ -64,6 +65,22 @@ export interface PrimaryFile {
 	existing?: boolean
 }
 
+export type ComparableField =
+	| 'name'
+	| 'version_number'
+	| 'version_type'
+	| 'game_versions'
+	| 'environment'
+	| 'changelog'
+	| 'loaders'
+
+export interface PackageDifference {
+	key: ComparableField
+	label: MessageDescriptor
+	packageValue: unknown
+	publicationValue: unknown
+}
+
 export interface ManageVersionContextValue {
 	// State
 	draftVersion: Ref<Labrinth.Versions.v3.DraftVersion>
@@ -82,6 +99,12 @@ export interface ManageVersionContextValue {
 	newDependencyVersions: Ref<ComboboxOption<string>[]>
 	visibleSuggestedDependencies: ComputedRef<SuggestedDependency[]>
 	primaryFile: ComputedRef<PrimaryFile | null>
+	packageIdMismatch: ComputedRef<boolean>
+	packageVersionMismatch: ComputedRef<boolean>
+	packageDifferences: ComputedRef<PackageDifference[]>
+	unresolvedPackageDifferences: ComputedRef<PackageDifference[]>
+	publicationReady: ComputedRef<boolean>
+	publicationDecisions: Ref<Partial<Record<ComparableField, 'package' | 'publication'>>>
 
 	// Stage management
 	stageConfigs: StageConfigInput<ManageVersionContextValue>[]
@@ -98,6 +121,8 @@ export interface ManageVersionContextValue {
 	// Stage helpers
 	getNextLabel: (currentIndex?: number | null) => string
 	saveButtonConfig: () => StageButtonConfig
+	usePackageValue: (key: ComparableField) => void
+	keepPublicationValue: (key: ComparableField) => void
 
 	// Version methods
 	newDraftVersion: (projectId: string, version?: Labrinth.Versions.v3.DraftVersion | null) => void
@@ -116,7 +141,6 @@ export interface ManageVersionContextValue {
 
 const PROJECT_TYPE_LOADERS: Record<string, readonly string[]> = {
 	mod: ['shroudtopia', 'shroudforge', 'eml'],
-	modpack: ['sfpack'],
 } as const
 
 export const fileTypeLabels: Record<Labrinth.Versions.v3.FileType | 'primary', string> = {
@@ -157,6 +181,58 @@ export const fileTypeMessages: Record<
 		defaultMessage: 'Signature file',
 	}),
 }
+
+const comparableFields: { key: ComparableField; label: MessageDescriptor }[] = [
+	{
+		key: 'name',
+		label: defineMessage({
+			id: 'create-project-version.publication.field.subtitle',
+			defaultMessage: 'Version subtitle',
+		}),
+	},
+	{
+		key: 'version_number',
+		label: defineMessage({
+			id: 'create-project-version.publication.field.version-number',
+			defaultMessage: 'Version number',
+		}),
+	},
+	{
+		key: 'version_type',
+		label: defineMessage({
+			id: 'create-project-version.publication.field.release-channel',
+			defaultMessage: 'Release channel',
+		}),
+	},
+	{
+		key: 'game_versions',
+		label: defineMessage({
+			id: 'create-project-version.publication.field.game-versions',
+			defaultMessage: 'Game versions',
+		}),
+	},
+	{
+		key: 'environment',
+		label: defineMessage({
+			id: 'create-project-version.publication.field.environment',
+			defaultMessage: 'Environment',
+		}),
+	},
+	{
+		key: 'changelog',
+		label: defineMessage({
+			id: 'create-project-version.publication.field.changelog',
+			defaultMessage: 'Changelog',
+		}),
+	},
+	{
+		key: 'loaders',
+		label: defineMessage({
+			id: 'create-project-version.publication.field.loaders',
+			defaultMessage: 'Loaders',
+		}),
+	},
+]
 
 const invalidModManifestMessage = defineMessage({
 	id: 'create-project-version.invalid-mod-manifest',
@@ -205,6 +281,9 @@ export function createManageVersionContext(
 	const dependencyVersions = ref<Record<string, Labrinth.Versions.v3.Version>>({})
 	const projectsFetchLoading = ref(false)
 	const suggestedDependencies = ref<SuggestedDependency[] | null>(null)
+	const publicationDecisions = ref<
+		Partial<Record<ComparableField, 'package' | 'publication'>>
+	>({})
 	const newDependencyProjectId = ref<string>()
 	const newDependencyType = ref<Labrinth.Versions.v2.DependencyType>('required')
 	const newDependencyVersionId = ref<string | null>(null)
@@ -215,39 +294,53 @@ export function createManageVersionContext(
 	const uploadProgress = ref<UploadProgress>({ loaded: 0, total: 0, progress: 0 })
 
 	const projectType = computed<Labrinth.Projects.v2.ProjectType>(() => {
-		if (
-			projectV2.value.project_type === 'schematic' ||
-			projectV2.value.actualProjectType === 'schematic'
-		) {
-			return 'schematic'
+		if (projectV2.value.project_type === 'server') return 'server'
+		if (projectV2.value.actualProjectType !== 'project') {
+			return projectV2.value.actualProjectType
 		}
-		if (
-			projectV2.value.project_type === 'modpack' ||
-			projectV2.value.actualProjectType === 'modpack'
-		) {
-			return 'modpack'
-		}
-
-		const primaryFile = filesToAdd.value[0]?.file
-		if (primaryFile && primaryFile.name.toLowerCase().endsWith('.sfpack')) {
-			return 'modpack'
-		}
-
-		const loaders = draftVersion.value.loaders || []
-
-		if (loaders.some((loader) => PROJECT_TYPE_LOADERS.modpack.includes(loader))) {
-			return 'modpack'
-		}
-
-		if (loaders.some((loader) => PROJECT_TYPE_LOADERS.mod.includes(loader))) {
-			return 'mod'
-		}
-
-		return 'project'
+		return projectV2.value.project_type
 	})
 
 	// Computed state
 	const editingVersion = computed(() => Boolean(draftVersion.value.version_id))
+	const packageIdMismatch = computed(() =>
+		Boolean(
+			inferredVersionData.value?.mod_id &&
+			projectV2.value.slug &&
+			inferredVersionData.value.mod_id !== projectV2.value.slug.toLowerCase(),
+		),
+	)
+	const packageVersionMismatch = computed(() =>
+		Boolean(
+			inferredVersionData.value?.version_number &&
+			inferredVersionData.value.version_number !== draftVersion.value.version_number,
+		),
+	)
+	const packageDifferences = computed<PackageDifference[]>(() =>
+		comparableFields.flatMap(({ key, label }) => {
+			if (
+				!inferredVersionData.value?.package_fields?.includes(key) &&
+				!(key === 'version_number' && packageVersionMismatch.value)
+			)
+				return []
+			const packageValue = inferredVersionData.value[key]
+			const publicationValue = draftVersion.value[key]
+			if (JSON.stringify(packageValue) === JSON.stringify(publicationValue)) return []
+			return [{ key, label, packageValue, publicationValue }]
+		}),
+	)
+	const unresolvedPackageDifferences = computed(() =>
+		packageDifferences.value.filter(
+			(difference) => publicationDecisions.value[difference.key] === undefined,
+		),
+	)
+	const publicationReady = computed(
+		() =>
+			!packageIdMismatch.value &&
+			(!packageVersionMismatch.value ||
+				publicationDecisions.value.version_number === 'package') &&
+			unresolvedPackageDifferences.value.length === 0,
+	)
 
 	const visibleSuggestedDependencies = computed<SuggestedDependency[]>(() => {
 		const existingDeps = draftVersion.value.dependencies ?? []
@@ -289,12 +382,13 @@ export function createManageVersionContext(
 			(projectV2.value.project_type === 'modpack' ||
 				projectV2.value.actualProjectType === 'modpack')
 		) {
-			draftVersion.value.loaders = ['sfpack']
+			draftVersion.value.loaders = ['shroudforge']
 		}
 		draftVersion.value.project_id = projectId
 		filesToAdd.value = []
 		existingFilesToDelete.value = []
 		inferredVersionData.value = undefined
+		publicationDecisions.value = {}
 		resetNewDependency()
 	}
 
@@ -399,10 +493,9 @@ export function createManageVersionContext(
 		file: File,
 		project: Labrinth.Projects.v2.Project,
 	): Promise<InferredVersionInfo> {
-		const inferred = await inferVersionInfo(file, project)
+		const inferred = await inferVersionInfo(file, projectType.value)
 		inferred.loaders = inferred.loaders?.filter(
-			(loader) =>
-				PROJECT_TYPE_LOADERS.mod.includes(loader) || PROJECT_TYPE_LOADERS.modpack.includes(loader),
+			(loader) => PROJECT_TYPE_LOADERS.mod.includes(loader),
 		)
 		if (inferred.loaders?.length) {
 			inferred.environment ??= await inferEnvironmentFromVersions(project.id, inferred.loaders)
@@ -554,6 +647,7 @@ export function createManageVersionContext(
 		try {
 			const previousInferred = inferredVersionData.value
 			const inferredData = await setInferredVersionData(primaryFileData, projectV2.value)
+			publicationDecisions.value = {}
 			const draftFields = draftVersion.value as unknown as Record<string, unknown>
 			const previousFields = previousInferred as Record<string, unknown> | undefined
 			const detectedFields = Object.fromEntries(
@@ -619,6 +713,14 @@ export function createManageVersionContext(
 			}
 			return true
 		}
+	}
+
+	function usePackageValue(key: ComparableField) {
+		publicationDecisions.value[key] = 'package'
+	}
+
+	function keepPublicationValue(key: ComparableField) {
+		publicationDecisions.value[key] = 'publication'
 	}
 
 	// Watch draft version dependencies to fetch project/version data
@@ -754,8 +856,18 @@ export function createManageVersionContext(
 
 	// Submission handlers
 	async function handleCreateVersion() {
-		const version = toRaw(draftVersion.value)
+		const version = structuredClone(toRaw(draftVersion.value))
 		const files = toRaw(filesToAdd.value)
+		if (!publicationReady.value) {
+			modal.value?.setStage('publication')
+			return
+		}
+		const versionFields = version as unknown as Record<string, unknown>
+		for (const [key, decision] of Object.entries(publicationDecisions.value)) {
+			if (decision !== 'package') continue
+			const packageValue = inferredVersionData.value?.[key as ComparableField]
+			if (packageValue !== undefined) versionFields[key] = structuredClone(packageValue)
+		}
 		if (projectType.value === 'modpack' && (files.length !== 1 || !isSfpackFile(files[0].file))) {
 			notifyInvalidSupplementarySfpack()
 			return
@@ -801,11 +913,27 @@ export function createManageVersionContext(
 			await invalidate()
 			onSave?.()
 		} catch (err: any) {
-			addNotification({
-				title: 'Could not create project version',
-				text: err.data ? err.data.description : err,
-				type: 'error',
-			})
+			const errorDescription = err?.data?.description
+			const errorMessage = [
+				typeof errorDescription === 'string' ? errorDescription : '',
+				err instanceof Error ? err.message : String(err),
+			].join(' ')
+			if (
+				[
+					'must match project slug',
+					'must match the project slug',
+					'must match published version',
+					'must match the published version',
+				].some((message) => errorMessage.includes(message))
+			) {
+				modal.value?.setStage('publication')
+			} else {
+				addNotification({
+					title: 'Could not create project version',
+					text: errorDescription || err,
+					type: 'error',
+				})
+			}
 		}
 		isUploading.value = false
 		isSubmitting.value = false
@@ -908,6 +1036,8 @@ export function createManageVersionContext(
 		switch (next.id) {
 			case 'add-details':
 				return editingVersion.value ? 'Edit details' : 'Add details'
+			case 'publication':
+				return 'Review publication'
 			case 'add-files':
 				return editingVersion.value ? 'Edit files' : 'Add files'
 			case 'add-loaders':
@@ -953,6 +1083,12 @@ export function createManageVersionContext(
 		newDependencyVersions,
 		visibleSuggestedDependencies,
 		primaryFile,
+		packageIdMismatch,
+		packageVersionMismatch,
+		packageDifferences,
+		unresolvedPackageDifferences,
+		publicationReady,
+		publicationDecisions,
 
 		// Stage management
 		stageConfigs,
@@ -969,6 +1105,8 @@ export function createManageVersionContext(
 		// Stage helpers
 		getNextLabel,
 		saveButtonConfig,
+		usePackageValue,
+		keepPublicationValue,
 
 		// Methods
 		newDraftVersion,

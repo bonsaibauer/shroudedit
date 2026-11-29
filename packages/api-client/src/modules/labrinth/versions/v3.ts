@@ -201,6 +201,7 @@ export class LabrinthVersionsV3Module extends AbstractModule {
 		}
 
 		if (projectType === 'modpack') {
+			data.modpack_loaders = ['shroudforge']
 			data.loaders = ['sfpack']
 		}
 

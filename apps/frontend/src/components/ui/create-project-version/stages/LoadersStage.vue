@@ -1,22 +1,24 @@
 <template>
 	<div class="space-y-6">
 		<LoaderPicker
-			v-model="draftVersion.loaders"
+			v-model="selectedLoaders"
 			:loaders="availableLoaders"
 			:toggle-loader="toggleLoader"
 		/>
 
-		<div v-if="draftVersion.loaders.length" class="space-y-1">
+		<div v-if="selectedLoaders.length" class="space-y-1">
 			<div class="flex items-center justify-between">
 				<span class="font-semibold text-contrast"> Added loaders </span>
-				<Button type="quiet" @click="onClearAll()">Clear all</Button>
+				<Button v-if="projectType !== 'modpack'" type="quiet" @click="onClearAll()">
+					Clear all
+				</Button>
 			</div>
 			<div
 				class="flex flex-col gap-1.5 gap-y-4 rounded-xl border border-solid border-surface-5 p-3 py-4"
 			>
 				<div class="flex flex-wrap gap-2">
 					<template
-						v-for="loader in draftVersion.loaders.map((loaderName) =>
+						v-for="loader in selectedLoaders.map((loaderName) =>
 							loaders.find((loader) => loaderName === loader.name),
 						)"
 					>
@@ -35,7 +37,7 @@
 				</div>
 			</div>
 		</div>
-		<Admonition v-if="draftVersion.loaders.includes('eml')" type="warning">
+		<Admonition v-if="selectedLoaders.includes('eml')" type="warning">
 			{{ formatMessage(messages.emlCompatibilityWarning) }}
 		</Admonition>
 	</div>
@@ -65,17 +67,29 @@ const loaders = computed(() => generatedState.value.loaders)
 
 const { draftVersion, projectType } = injectManageVersionContext()
 
-const availableLoaders = computed(() =>
-	projectType.value === 'modpack'
-		? generatedState.value.loaders.filter((loader) => loader.name === 'sfpack')
-		: projectType.value === 'schematic'
-			? generatedState.value.loaders.filter((loader) =>
-					['shroudtopia', 'shroudforge', 'eml'].includes(loader.name),
-				)
-			: generatedState.value.loaders,
-)
+const selectedLoaders = computed({
+	get: () =>
+		projectType.value === 'modpack' ? ['shroudforge'] : draftVersion.value.loaders,
+	set: (selected) => {
+		if (projectType.value !== 'modpack') draftVersion.value.loaders = selected
+	},
+})
+
+const availableLoaders = computed(() => {
+	if (projectType.value === 'modpack') {
+		return loaders.value.filter((loader) => loader.name === 'shroudforge')
+	}
+
+	if (!['mod', 'schematic', 'project'].includes(projectType.value)) return []
+
+	return loaders.value.filter((loader) =>
+		loader.supported_project_types.includes(projectType.value),
+	)
+})
 
 const toggleLoader = (loader: string) => {
+	if (projectType.value === 'modpack') return
+
 	if (draftVersion.value.loaders.includes(loader)) {
 		draftVersion.value.loaders = draftVersion.value.loaders.filter((l) => l !== loader)
 	} else {
@@ -84,6 +98,8 @@ const toggleLoader = (loader: string) => {
 }
 
 const onClearAll = () => {
+	if (projectType.value === 'modpack') return
+
 	draftVersion.value.loaders = []
 }
 </script>

@@ -47,7 +47,7 @@
 					ref="primaryFileInput"
 					class="hidden"
 					type="file"
-					:accept="acceptFileFromProjectType(projectV2.project_type)"
+					:accept="acceptFileFromProjectType(projectType)"
 					:disabled="editingVersion"
 					@change="
 						(e) => {
@@ -64,13 +64,13 @@
 <script setup lang="ts">
 import type { Labrinth } from '@shroudedit/api-client'
 import { ArrowLeftRightIcon, CheckIcon, XIcon } from '@shroudedit/assets'
-import { Combobox, IconButton, injectProjectPageContext } from '@shroudedit/ui'
+import { Combobox, IconButton } from '@shroudedit/ui'
 import type { ComboboxOption } from '@shroudedit/ui/src/components/base/Combobox.vue'
 import { acceptFileFromProjectType } from '@shroudedit/utils'
 
-import { fileTypeLabels } from '~/providers/version/manage-version-modal'
+import { fileTypeLabels, injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
-const { projectV2 } = injectProjectPageContext()
+const { projectType } = injectManageVersionContext()
 
 const emit = defineEmits<{
 	(e: 'setPrimaryFile', file?: File): void

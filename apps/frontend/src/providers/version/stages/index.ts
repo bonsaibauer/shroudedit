@@ -17,6 +17,7 @@ import {
 	stageConfig as mcVersionsStageConfig,
 } from './mc-versions-stage'
 import { stageConfig as metadataStageConfig } from './metadata-stage'
+import { stageConfig as publicationStageConfig } from './publication-stage'
 
 export const stageConfigs = [
 	addFilesStageConfig,
@@ -25,6 +26,7 @@ export const stageConfigs = [
 	environmentStageConfig,
 	metadataStageConfig,
 	detailsStageConfig,
+	publicationStageConfig,
 
 	// Non-progress stages for editing from metadata/details pages
 	fromDetailsLoadersStageConfig,
