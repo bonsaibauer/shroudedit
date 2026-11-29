@@ -1355,6 +1355,7 @@
   "settings.display.project-list-layouts.mode.grid": "Grid",
   "settings.display.project-list-layouts.mode.rows": "Rows",
   "settings.display.project-list-layouts.modpack": "Modpacks page",
+  "settings.display.project-list-layouts.schematic": "Schematics page",
   "settings.display.project-list-layouts.server": "Servers page",
   "settings.display.project-list-layouts.title": "Project list layouts",
   "settings.display.project-list-layouts.user": "User profile pages",
