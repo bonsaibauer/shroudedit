@@ -40,6 +40,27 @@ const EMPTY_DRAFT_VERSION: Labrinth.Versions.v3.DraftVersion = {
 	dependencies: [],
 }
 
+function cloneReactiveValue<T>(value: T): T {
+	if (!value || typeof value !== 'object') return value
+
+	const rawValue = toRaw(value)
+	if (Array.isArray(rawValue)) return rawValue.map(cloneReactiveValue) as T
+
+	const prototype = Object.getPrototypeOf(rawValue)
+	if (prototype !== Object.prototype && prototype !== null) return rawValue as T
+
+	return Object.fromEntries(
+		Object.entries(rawValue).map(([key, nestedValue]) => [key, cloneReactiveValue(nestedValue)]),
+	) as T
+}
+
+function cloneDraftVersion(
+	version: Labrinth.Versions.v3.DraftVersion | null = null,
+): Labrinth.Versions.v3.DraftVersion {
+	const clonedVersion = cloneReactiveValue(version ?? EMPTY_DRAFT_VERSION)
+	return { ...clonedVersion, loaders: clonedVersion.loaders ?? [] }
+}
+
 export type VersionStage =
 	| 'add-files'
 	| 'add-details'
@@ -368,7 +389,7 @@ export function createManageVersionContext(
 		projectId: string,
 		version: Labrinth.Versions.v3.DraftVersion | null = null,
 	) {
-		draftVersion.value = structuredClone(version ?? EMPTY_DRAFT_VERSION)
+		draftVersion.value = cloneDraftVersion(version)
 		if (
 			!version &&
 			(projectV2.value.project_type === 'mod' || projectV2.value.actualProjectType === 'mod')
@@ -672,9 +693,13 @@ export function createManageVersionContext(
 				}),
 			)
 
-			draftVersion.value = {
+			const updatedDraftVersion = {
 				...draftVersion.value,
 				...detectedFields,
+			}
+			draftVersion.value = {
+				...updatedDraftVersion,
+				loaders: updatedDraftVersion.loaders ?? [],
 			}
 			return true
 		} catch (err) {
@@ -853,7 +878,7 @@ export function createManageVersionContext(
 
 	// Submission handlers
 	async function handleCreateVersion() {
-		const version = structuredClone(toRaw(draftVersion.value))
+		const version = cloneDraftVersion(draftVersion.value)
 		const files = toRaw(filesToAdd.value)
 		if (!publicationReady.value) {
 			modal.value?.setStage('publication')
@@ -863,7 +888,7 @@ export function createManageVersionContext(
 		for (const [key, decision] of Object.entries(publicationDecisions.value)) {
 			if (decision !== 'package') continue
 			const packageValue = inferredVersionData.value?.[key as ComparableField]
-			if (packageValue !== undefined) versionFields[key] = structuredClone(packageValue)
+			if (packageValue !== undefined) versionFields[key] = cloneReactiveValue(packageValue)
 		}
 		if (projectType.value === 'modpack' && (files.length !== 1 || !isSfpackFile(files[0].file))) {
 			notifyInvalidSupplementarySfpack()
