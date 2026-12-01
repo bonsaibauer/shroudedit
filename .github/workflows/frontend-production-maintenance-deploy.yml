@@ -87,7 +87,7 @@ jobs:
           wranglerVersion: '4.112.0'
           command: --version
 
-      - name: Prepare deployment secrets
+      - name: Prepare maintenance deployment config and secrets
         if: steps.current.outputs.deploy == 'true'
         working-directory: ./apps/frontend
         env:
@@ -99,7 +99,7 @@ jobs:
           fi
           mkdir -p .wrangler
           node -e 'require("node:fs").writeFileSync(".wrangler/maintenance-secrets.json", JSON.stringify({ LABRINTH_ADMIN_KEY: process.env.LABRINTH_ADMIN_KEY }))'
-          node -e 'const fs = require("node:fs"); const config = JSON.parse(fs.readFileSync("wrangler.jsonc", "utf8")); config.secrets_store_secrets = config.secrets_store_secrets.filter(({ binding }) => binding !== "INTERCOM_IDENTITY_SECRET"); fs.writeFileSync("wrangler.maintenance.jsonc", JSON.stringify(config, null, "\t"));'
+          node -e 'const fs = require("node:fs"); const config = JSON.parse(fs.readFileSync("wrangler.jsonc", "utf8")); delete config.secrets_store_secrets; fs.writeFileSync("wrangler.maintenance.jsonc", JSON.stringify(config, null, "\t"));'
 
       - name: Deploy production maintenance worker
         if: steps.current.outputs.deploy == 'true'
