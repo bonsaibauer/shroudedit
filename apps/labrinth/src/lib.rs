@@ -208,16 +208,18 @@ pub fn app_setup(
 		let analytics_queue_ref = analytics_queue.clone();
 		let pool_ref = pool.clone();
 		let redis_ref = redis_pool.clone();
+		let search_queue_ref = search_state.queue.clone();
 		scheduler.run(Duration::from_secs(15), move || {
 			let client_ref = client_ref.clone();
 			let analytics_queue_ref = analytics_queue_ref.clone();
 			let pool_ref = pool_ref.clone();
 			let redis_ref = redis_ref.clone();
+			let search_queue_ref = search_queue_ref.clone();
 
 			async move {
 				debug!("Indexing analytics queue");
 				let result = analytics_queue_ref
-					.index(client_ref, &redis_ref, &pool_ref)
+					.index(client_ref, &redis_ref, &pool_ref, &search_queue_ref)
 					.await;
 				if let Err(e) = result {
 					warn!("Indexing analytics queue failed: {:?}", e);

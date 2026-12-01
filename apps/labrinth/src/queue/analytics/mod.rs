@@ -5,6 +5,7 @@ use crate::models::analytics::{
 };
 use crate::routes::ApiError;
 use crate::routes::analytics::ENSHROUDED_SERVER_PLAYS;
+use crate::search::incremental::IncrementalSearchQueue;
 use crate::util::error::Context as _;
 use dashmap::{DashMap, DashSet};
 use std::collections::HashMap;
@@ -80,6 +81,7 @@ impl AnalyticsQueue {
 		client: clickhouse::Client,
 		redis: &RedisPool,
 		pool: &PgPool,
+		search_queue: &IncrementalSearchQueue,
 	) -> Result<(), ApiError> {
 		let views_queue = self.views_queue.clone();
 		self.views_queue.clear();
@@ -426,6 +428,10 @@ impl AnalyticsQueue {
 				warn!(
 					"failed to clear cached project download counts: {error:#}"
 				);
+			}
+
+			for project_id in &project_ids {
+				search_queue.push_project_change((*project_id).into()).await;
 			}
 
 			downloads
