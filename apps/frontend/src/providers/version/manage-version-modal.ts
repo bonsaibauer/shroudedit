@@ -941,20 +941,16 @@ export function createManageVersionContext(
 				typeof errorDescription === 'string' ? errorDescription : '',
 				err instanceof Error ? err.message : String(err),
 			].join(' ')
-			const isPublicationMismatch =
-				[
-					'must match project slug',
-					'must match the project slug',
-					'must match published version',
-					'must match the published version',
-				].some((message) => errorMessage.includes(message))
+			const isPublicationMismatch = [
+				'must match project slug',
+				'must match the project slug',
+				'must match published version',
+				'must match the published version',
+			].some((message) => errorMessage.includes(message))
 			if (isPublicationMismatch) {
 				modal.value?.setStage('publication')
 			}
-			if (
-				!isPublicationMismatch ||
-				(!packageIdMismatch.value && !packageVersionMismatch.value)
-			) {
+			if (!isPublicationMismatch || (!packageIdMismatch.value && !packageVersionMismatch.value)) {
 				addNotification({
 					title: 'Could not create project version',
 					text: errorDescription || errorMessage.trim(),

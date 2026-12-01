@@ -4,7 +4,7 @@
 		aria-labelledby="maintenance-title"
 	>
 		<div
-			class="mx-auto w-full max-w-3xl rounded-3xl border border-divider bg-surface-2 p-8 shadow-card sm:p-12 lg:p-16"
+			class="shadow-card mx-auto w-full max-w-3xl rounded-3xl border border-divider bg-surface-2 p-8 sm:p-12 lg:p-16"
 		>
 			<div
 				class="mb-8 grid h-14 w-14 place-items-center rounded-2xl bg-brand-highlight text-brand"

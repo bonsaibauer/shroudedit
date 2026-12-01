@@ -11,10 +11,7 @@
 
 		<section class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
 			<div class="flex items-start gap-3">
-				<InfoIcon
-					v-if="packageIdStatus !== 'matches'"
-					class="mt-0.5 size-5 shrink-0 text-blue"
-				/>
+				<InfoIcon v-if="packageIdStatus !== 'matches'" class="mt-0.5 size-5 shrink-0 text-blue" />
 				<CheckCircleIcon v-else class="mt-0.5 size-5 shrink-0 text-green" />
 				<div class="min-w-0 flex-1">
 					<h3 class="m-0 font-semibold text-contrast">

@@ -64,8 +64,7 @@ export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<Inf
 	let hasModManifest = false
 	let hasExtendedModManifest = false
 	for (const entry of entries) {
-		const isModManifest =
-			entry.filename === 'mod.json' || entry.filename.endsWith('/mod.json')
+		const isModManifest = entry.filename === 'mod.json' || entry.filename.endsWith('/mod.json')
 		const isExtendedModManifest =
 			entry.filename === 'extended.mod.json' || entry.filename.endsWith('/extended.mod.json')
 		if (!isModManifest && !isExtendedModManifest) continue
