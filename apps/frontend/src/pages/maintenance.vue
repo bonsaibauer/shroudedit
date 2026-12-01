@@ -39,6 +39,7 @@
 
 <script setup lang="ts">
 import { defineMessages, useVIntl } from '@shroudedit/ui'
+
 import { setResponseStatus, useRequestEvent } from '#app'
 
 const config = useRuntimeConfig()
