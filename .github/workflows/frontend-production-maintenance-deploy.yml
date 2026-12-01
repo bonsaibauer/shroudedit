@@ -99,6 +99,7 @@ jobs:
           fi
           mkdir -p .wrangler
           node -e 'require("node:fs").writeFileSync(".wrangler/maintenance-secrets.json", JSON.stringify({ LABRINTH_ADMIN_KEY: process.env.LABRINTH_ADMIN_KEY }))'
+          node -e 'const fs = require("node:fs"); const config = JSON.parse(fs.readFileSync("wrangler.jsonc", "utf8")); config.secrets_store_secrets = config.secrets_store_secrets.filter(({ binding }) => binding !== "INTERCOM_IDENTITY_SECRET"); fs.writeFileSync("wrangler.maintenance.jsonc", JSON.stringify(config, null, "\t"));'
 
       - name: Deploy production maintenance worker
         if: steps.current.outputs.deploy == 'true'
@@ -109,12 +110,12 @@ jobs:
           workingDirectory: ./apps/frontend
           packageManager: pnpm
           wranglerVersion: '4.112.0'
-          command: deploy --config wrangler.jsonc --secrets-file .wrangler/maintenance-secrets.json
+          command: deploy --config wrangler.maintenance.jsonc --secrets-file .wrangler/maintenance-secrets.json
 
       - name: Remove temporary deployment secrets
         if: always()
         working-directory: ./apps/frontend
-        run: rm -f .wrangler/maintenance-secrets.json
+        run: rm -f .wrangler/maintenance-secrets.json wrangler.maintenance.jsonc
 
       - name: Purge production website cache
         if: steps.current.outputs.deploy == 'true'
