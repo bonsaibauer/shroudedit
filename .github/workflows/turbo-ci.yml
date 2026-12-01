@@ -85,7 +85,7 @@ jobs:
       - name: Install apt dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake libcurl4-openssl-dev
+          sudo apt-get install -y cmake libcurl4-openssl-dev mold
 
       - name: Setup Rust toolchain
         uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659 # v1.17.0
@@ -95,7 +95,7 @@ jobs:
           cache: false
 
       - name: Setup mold
-        uses: rui314/setup-mold@9c9c13bf4c3f1adef0cc596abc155580bcb04444 # v1 / Mold 2.41.0
+        run: sudo ln -sf "$(command -v mold)" "$(realpath /usr/bin/ld)" && mold --version
 
       - name: Setup binstall
         uses: cargo-bins/cargo-binstall@ead08b90bd7b2e6d81963fb9cf0b7239f66d5db4 # v1.21.0

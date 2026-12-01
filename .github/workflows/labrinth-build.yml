@@ -116,11 +116,11 @@ jobs:
           rustflags: ''
           cache: false
 
-      - name: Setup mold
-        uses: rui314/setup-mold@9c9c13bf4c3f1adef0cc596abc155580bcb04444 # v1 / Mold 2.41.0
-
       - name: Install build dependencies
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake libcurl4-openssl-dev
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends cmake libcurl4-openssl-dev mold
+
+      - name: Setup mold
+        run: sudo ln -sf "$(command -v mold)" "$(realpath /usr/bin/ld)" && mold --version
 
       - name: Build labrinth
         run: cargo build --profile release-labrinth --package labrinth
