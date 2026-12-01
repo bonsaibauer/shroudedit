@@ -209,12 +209,13 @@ export default defineNuxtPlugin({
 		}
 
 		// Keep the server-rendered locale on the client when there is no valid cookie.
+		const maintenanceMode = useRuntimeConfig().public.maintenanceMode
 		const cookieLocale = useCookie('locale').value
-		let detectedLocale = locale.value
-		if (cookieLocale && LOCALES.some((l) => l.code === cookieLocale)) {
+		let detectedLocale = maintenanceMode ? DEFAULT_LOCALE : locale.value
+		if (!maintenanceMode && cookieLocale && LOCALES.some((l) => l.code === cookieLocale)) {
 			detectedLocale = cookieLocale
 			debug('init: locale from cookie', detectedLocale)
-		} else if (import.meta.server) {
+		} else if (!maintenanceMode && import.meta.server) {
 			const acceptLang = useRequestHeaders(['accept-language'])['accept-language']
 			if (acceptLang) {
 				detectedLocale = parseAcceptLanguage(acceptLang) ?? DEFAULT_LOCALE

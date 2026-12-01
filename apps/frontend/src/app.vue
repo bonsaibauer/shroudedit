@@ -33,6 +33,7 @@ import { useAuth } from './composables/auth'
 
 const auth = await useAuth()
 const { userPreferences } = setupProviders(auth)
+const runtimeConfig = useRuntimeConfig()
 const cosmetics = useCosmetics()
 const theme = useTheme()
 const { locale, setLocale } = injectI18n()
@@ -64,6 +65,8 @@ watch(
 		if (userId) {
 			rememberStoredAccountAppearance(userId, preferences.appearance)
 		}
+
+		if (runtimeConfig.public.maintenanceMode) return
 
 		const accountLocale = preferences.localization.locale
 		if (accountLocale !== DEFAULT_LOCALE && locale.value !== accountLocale) {

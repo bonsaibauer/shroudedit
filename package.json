@@ -3,7 +3,7 @@
 	"version": "0.0.0",
 	"private": true,
 	"scripts": {
-		"web:dev": "pnpm i18n:coverage && turbo run dev --filter=@shroudedit/frontend",
+		"web:dev": "pnpm i18n:coverage && node scripts/dev-web.mjs",
 		"web:build": "turbo run build --filter=@shroudedit/frontend",
 		"pages:build": "pnpm i18n:coverage && NITRO_PRESET=cloudflare-pages pnpm --filter frontend run build",
 		"build": "turbo run build --continue",

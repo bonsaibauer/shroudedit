@@ -179,8 +179,10 @@ export default defineNuxtConfig({
 
 			console.log('Tags generated!')
 
-			const robotsContent =
-				getDomain() === PROD_SHROUDEDIT_URL && process.env.PREVIEW !== 'true'
+			const maintenanceMode = process.env.NUXT_PUBLIC_MAINTENANCE_MODE === 'true'
+			const robotsContent = maintenanceMode
+				? 'User-agent: *\nDisallow: /\nAllow: /legal'
+				: getDomain() === PROD_SHROUDEDIT_URL && process.env.PREVIEW !== 'true'
 					? 'User-agent: *\nDisallow: /_internal/'
 					: 'User-agent: *\nDisallow: /'
 
@@ -218,6 +220,7 @@ export default defineNuxtConfig({
 			buildEnv: process.env.BUILD_ENV,
 			version: BUILD_VERSION,
 			preview: process.env.PREVIEW === 'true',
+			maintenanceMode: process.env.NUXT_PUBLIC_MAINTENANCE_MODE === 'true',
 			monetizationEnabled: process.env.MONETIZATION_ENABLED === 'true',
 			adsEnabled: process.env.ADS_ENABLED === 'true',
 			gamAdUnits: {

@@ -1,0 +1,140 @@
+name: 'Deploy: Frontend Production Maintenance'
+run-name: Deploy maintenance page from ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: shroudedit-frontend-stable
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: Deploy the selected maintenance page to production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Check out the selected source commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Validate deployment source
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" != 'branch' ]]; then
+            echo "Select a branch for the maintenance deployment." >&2
+            exit 1
+          fi
+
+      - name: Confirm the selected branch is still current
+        id: current
+        shell: bash
+        run: |
+          git fetch --no-tags origin "refs/heads/$GITHUB_REF_NAME"
+          current_sha="$(git rev-parse FETCH_HEAD)"
+          if [[ "$current_sha" == "$GITHUB_SHA" ]]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::The selected branch changed after this deployment was queued. Run it again to deploy the current commit."
+            exit 1
+          fi
+
+      - name: Set up Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        working-directory: ./apps/frontend
+        run: pnpm install
+
+      - name: Inject production build variables
+        working-directory: ./apps/frontend
+        run: jq -r '.vars | to_entries[] | "\(.key)=\(.value)"' wrangler.jsonc >> "$GITHUB_ENV"
+
+      - name: Build frontend in maintenance mode
+        run: pnpm web:build
+        env:
+          CF_PAGES_BRANCH: ${{ github.ref_name }}
+          CF_PAGES_COMMIT_SHA: ${{ github.sha }}
+          CF_PAGES_URL: https://shroudedit.com
+          BUILD_ENV: production
+          PREVIEW: 'false'
+          NUXT_PUBLIC_MAINTENANCE_MODE: 'true'
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+
+      - name: Install Wrangler CLI
+        if: steps.current.outputs.deploy == 'true'
+        uses: cloudflare/wrangler-action@ebbaa1584979971c8614a24965b4405ff95890e0 # v4.0.0
+        with:
+          apiToken: ${{ secrets.CF_API_TOKEN }}
+          accountId: ${{ secrets.CF_ACCOUNT_ID }}
+          workingDirectory: ./apps/frontend
+          packageManager: pnpm
+          wranglerVersion: '4.112.0'
+          command: --version
+
+      - name: Prepare deployment secrets
+        if: steps.current.outputs.deploy == 'true'
+        working-directory: ./apps/frontend
+        env:
+          LABRINTH_ADMIN_KEY: ${{ secrets.LABRINTH_ADMIN_KEY }}
+        run: |
+          if [[ -z "$LABRINTH_ADMIN_KEY" ]]; then
+            echo "::error::GitHub Actions secret LABRINTH_ADMIN_KEY is required for production deployments."
+            exit 1
+          fi
+          mkdir -p .wrangler
+          node -e 'require("node:fs").writeFileSync(".wrangler/maintenance-secrets.json", JSON.stringify({ LABRINTH_ADMIN_KEY: process.env.LABRINTH_ADMIN_KEY }))'
+
+      - name: Deploy production maintenance worker
+        if: steps.current.outputs.deploy == 'true'
+        uses: cloudflare/wrangler-action@ebbaa1584979971c8614a24965b4405ff95890e0 # v4.0.0
+        with:
+          apiToken: ${{ secrets.CF_API_TOKEN }}
+          accountId: ${{ secrets.CF_ACCOUNT_ID }}
+          workingDirectory: ./apps/frontend
+          packageManager: pnpm
+          wranglerVersion: '4.112.0'
+          command: deploy --config wrangler.jsonc --secrets-file .wrangler/maintenance-secrets.json
+
+      - name: Remove temporary deployment secrets
+        if: always()
+        working-directory: ./apps/frontend
+        run: rm -f .wrangler/maintenance-secrets.json
+
+      - name: Purge production website cache
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          response="$(curl --silent --show-error -X POST \
+            -H "Authorization: Bearer $CF_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{"hosts": ["shroudedit.com", "www.shroudedit.com"]}' \
+            https://api.cloudflare.com/client/v4/zones/b9410e2dfd320e35223fe41861129f9e/purge_cache)"
+          if ! jq -e '.success == true' <<< "$response" >/dev/null; then
+            printf '%s\n' "$response" >&2
+            exit 1
+          fi
+
+      - name: Record deployed source
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          WEBSITE_URL: https://shroudedit.com
+        run: |
+          printf 'Website: %s\n\nMode: `production maintenance`\n\nBranch: `%s`\n\nCommit: `%s`\n' \
+            "$WEBSITE_URL" "$GITHUB_REF_NAME" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

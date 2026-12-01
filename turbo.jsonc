@@ -20,6 +20,7 @@
 			"outputs": [".nuxt/**", "dist/**", ".output/**", "$TURBO_ROOT$/target/**"],
 			"env": [
 				"NODE_ENV",
+				"NUXT_PUBLIC_MAINTENANCE_MODE",
 				"SITE_URL",
 				"BASE_URL",
 				"PREVIEW",
@@ -87,7 +88,14 @@
 			"cache": false,
 			"persistent": true,
 			"inputs": ["$TURBO_DEFAULT$", ".env*"],
-			"env": ["CARGO_*", "RUST_*", "RUSTFLAGS", "FORCE_COLOR", "NEXTEST_*"],
+			"env": [
+				"CARGO_*",
+				"NUXT_PUBLIC_MAINTENANCE_MODE",
+				"RUST_*",
+				"RUSTFLAGS",
+				"FORCE_COLOR",
+				"NEXTEST_*"
+			],
 			"passThroughEnv": ["DISPLAY", "WEBKIT_DISABLE_DMABUF_RENDERER", "JAVA_HOME"]
 		},
 		"test": {
